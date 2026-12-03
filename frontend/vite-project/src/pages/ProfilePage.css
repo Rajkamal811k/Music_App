@@ -1,9 +1,12 @@
 /* ── Profile Page ────────────────────────────────────────────── */
 
 .profile-page {
-  max-width: 800px;
-  margin: 40px auto;
+  max-width: 820px;
+  margin: 36px auto;
   padding: 0 24px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .profile-card {
@@ -25,13 +28,20 @@
 
 .profile-avatar-wrap {
   margin-top: -48px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
-.profile-avatar-lg {
+.profile-avatar-lg,
+.profile-avatar-img {
   width: 96px;
   height: 96px;
   border-radius: 50%;
+  border: 4px solid var(--surface);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  margin: 0 auto;
+}
+
+.profile-avatar-lg {
   background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
   display: inline-flex;
   align-items: center;
@@ -39,15 +49,23 @@
   font-size: 2.4rem;
   font-weight: 800;
   color: #fff;
-  border: 4px solid var(--surface);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.profile-avatar-img {
+  object-fit: cover;
 }
 
 .profile-name {
   font-size: 1.6rem;
   font-weight: 700;
   color: var(--text-primary);
-  margin: 0 0 10px;
+  margin: 0 0 4px;
+}
+
+.profile-handle {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
 .badge {
@@ -76,7 +94,7 @@
 }
 
 .profile-details {
-  margin-top: 28px;
+  margin-top: 24px;
   text-align: left;
 }
 
@@ -125,20 +143,47 @@
   background: #ef4444;
 }
 
+/* ── Profile Edit Sections ──────────────────────────────────── */
+
+.profile-section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+}
+
+.profile-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.profile-section-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+}
+
+.profile-section-sub {
+  margin: 0 0 20px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 /* ── Stats Grid ─────────────────────────────────────────────── */
 
 .profile-stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
-  margin-top: 24px;
 }
 
 .stat-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 24px 20px;
+  padding: 22px 18px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -156,7 +201,7 @@
 }
 
 .stat-card-num {
-  font-size: 1.6rem;
+  font-size: 1.45rem;
   font-weight: 800;
   color: var(--text-primary);
 }
@@ -167,4 +212,3 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
-

@@ -1,79 +1,222 @@
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { usePlayer } from '../context/PlayerContext'
+import { albumsAPI, songsAPI } from '../services/api'
+import { formatDuration } from '../utils/format'
 import './HomePage.css'
 
-const FEATURED_PLAYLISTS = [
-  { id: 1, title: 'Chill Vibes', desc: 'Relax and unwind', gradient: 'linear-gradient(135deg, #667eea, #764ba2)' },
-  { id: 2, title: 'Workout Hits', desc: 'Power through your session', gradient: 'linear-gradient(135deg, #f093fb, #f5576c)' },
-  { id: 3, title: 'Indie Picks', desc: 'Discover hidden gems', gradient: 'linear-gradient(135deg, #4facfe, #00f2fe)' },
-  { id: 4, title: 'Late Night Jazz', desc: 'Smooth and mellow', gradient: 'linear-gradient(135deg, #43e97b, #38f9d7)' },
-  { id: 5, title: 'Classical Focus', desc: 'Concentrate better', gradient: 'linear-gradient(135deg, #fa709a, #fee140)' },
-  { id: 6, title: 'Top 50 Global', desc: 'What the world is listening to', gradient: 'linear-gradient(135deg, #a18cd1, #fbc2eb)' },
-]
-
-const RECENT_TRACKS = [
-  { id: 1, title: 'Midnight City', artist: 'M83', duration: '4:03', album: 'Hurry Up, We\'re Dreaming' },
-  { id: 2, title: 'Blinding Lights', artist: 'The Weeknd', duration: '3:20', album: 'After Hours' },
-  { id: 3, title: 'Electric Feel', artist: 'MGMT', duration: '3:49', album: 'Oracular Spectacular' },
-  { id: 4, title: 'Redbone', artist: 'Childish Gambino', duration: '5:26', album: 'Awaken, My Love!' },
-  { id: 5, title: 'Nights', artist: 'Frank Ocean', duration: '5:07', album: 'Blonde' },
+const COVER_GRADIENTS = [
+  'linear-gradient(135deg, #667eea, #764ba2)',
+  'linear-gradient(135deg, #f093fb, #f5576c)',
+  'linear-gradient(135deg, #4facfe, #00f2fe)',
+  'linear-gradient(135deg, #43e97b, #38f9d7)',
+  'linear-gradient(135deg, #fa709a, #fee140)',
+  'linear-gradient(135deg, #a18cd1, #fbc2eb)',
 ]
 
 export default function HomePage() {
-  const { user } = useAuth()
+  const { user, userProfile } = useAuth()
+  const { playSong, currentSong, isPlaying } = usePlayer()
+  const [albums, setAlbums] = useState([])
+  const [songs, setSongs] = useState([])
+  const [loading, setLoading] = useState(true)
 
-  if (!user) {
-    return <LandingHero />
-  }
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    Promise.all([
+      albumsAPI.getAll({ skip: 0, limit: 6 }).catch(() => ({ data: [] })),
+      songsAPI.getAll({ skip: 0, limit: 10 }).catch(() => ({ data: [] })),
+    ])
+      .then(([albumsRes, songsRes]) => {
+        if (!active) return
+        setAlbums(Array.isArray(albumsRes.data) ? albumsRes.data : [])
+        setSongs(Array.isArray(songsRes.data) ? songsRes.data : [])
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const albumById = useMemo(() => {
+    const map = new Map()
+    albums.forEach((a) => map.set(a.id, a))
+    return map
+  }, [albums])
+
+  const enrichedSongs = useMemo(
+    () =>
+      songs.map((s) => {
+        const album = s.album_id ? albumById.get(s.album_id) : null
+        return {
+          ...s,
+          albumName: album?.name || null,
+          artistName: album?.artist || null,
+        }
+      }),
+    [songs, albumById]
+  )
+
+  const displayName = userProfile?.full_name || user?.username
 
   return (
-    <div className="home-page">
-      <header className="home-hero">
-        <div className="home-hero-content">
-          <h1>Good {getGreeting()}, <span className="accent">{user.username}</span></h1>
-          <p>Pick up where you left off, or discover something new.</p>
-        </div>
-      </header>
-
-      <section className="home-section">
-        <div className="section-header">
-          <h2>Featured Playlists</h2>
-        </div>
-        <div className="playlist-grid">
-          {FEATURED_PLAYLISTS.map((pl) => (
-            <div key={pl.id} className="playlist-card" style={{ background: pl.gradient }}>
-              <div className="playlist-card-icon">♬</div>
-              <h3>{pl.title}</h3>
-              <p>{pl.desc}</p>
+    <div className="home-wrapper">
+      {!user ? (
+        <LandingHero />
+      ) : (
+        <div className="home-page home-hero-wrap">
+          <header className="home-hero">
+            <div className="home-hero-content">
+              <h1>
+                Good {getGreeting()}, <span className="accent">{displayName}</span>
+              </h1>
+              <p>Explore the latest albums and tracks, or manage your releases.</p>
             </div>
-          ))}
+            <div className="home-hero-actions">
+              <Link to="/songs" className="btn btn-outline">
+                Browse Songs
+              </Link>
+              {user.role === 'CREATOR' && (
+                <Link to="/studio" className="btn btn-primary">
+                  Open Creator Studio
+                </Link>
+              )}
+            </div>
+          </header>
         </div>
-      </section>
+      )}
 
-      <section className="home-section">
-        <div className="section-header">
-          <h2>Recently Played</h2>
-        </div>
-        <div className="track-list">
-          <div className="track-list-header">
-            <span className="track-num">#</span>
-            <span className="track-title">Title</span>
-            <span className="track-album">Album</span>
-            <span className="track-duration">⏱</span>
+      <div className="home-page">
+        <section className="home-section">
+          <div className="section-header">
+            <h2>Latest Albums</h2>
+            <Link to="/albums" className="section-link">
+              View all →
+            </Link>
           </div>
-          {RECENT_TRACKS.map((track, i) => (
-            <div key={track.id} className="track-row">
-              <span className="track-num">{i + 1}</span>
-              <div className="track-info">
-                <span className="track-title">{track.title}</span>
-                <span className="track-artist">{track.artist}</span>
-              </div>
-              <span className="track-album">{track.album}</span>
-              <span className="track-duration">{track.duration}</span>
+
+          {loading ? (
+            <div className="home-loading">
+              <div className="spinner" />
             </div>
-          ))}
-        </div>
-      </section>
+          ) : albums.length === 0 ? (
+            <div className="empty-state">
+              <span className="empty-state-icon">💿</span>
+              <h3>No albums published yet</h3>
+              <p>Albums created by artists will appear here.</p>
+              {user?.role === 'CREATOR' && (
+                <Link to="/studio" className="btn btn-primary btn-sm">
+                  Create Your First Album
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="playlist-grid">
+              {albums.map((album, idx) => (
+                <Link
+                  key={album.id}
+                  to={`/albums/${album.id}`}
+                  className="playlist-card"
+                  style={{ background: COVER_GRADIENTS[idx % COVER_GRADIENTS.length] }}
+                >
+                  {album.cover_image_url ? (
+                    <img
+                      src={album.cover_image_url}
+                      alt={album.name}
+                      className="playlist-card-cover"
+                    />
+                  ) : (
+                    <div className="playlist-card-icon">♬</div>
+                  )}
+                  <div className="playlist-card-meta">
+                    <h3>{album.name}</h3>
+                    <p>{album.artist}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="home-section">
+          <div className="section-header">
+            <h2>Fresh Tracks</h2>
+            <Link to="/songs" className="section-link">
+              Explore library →
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="home-loading">
+              <div className="spinner" />
+            </div>
+          ) : enrichedSongs.length === 0 ? (
+            <div className="empty-state">
+              <span className="empty-state-icon">🎵</span>
+              <h3>No songs available yet</h3>
+              <p>Tracks uploaded by creators will show up here.</p>
+              {user?.role === 'CREATOR' && (
+                <Link to="/studio" className="btn btn-primary btn-sm">
+                  Upload a Track
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="track-list">
+              <div className="track-list-header">
+                <span className="track-num">#</span>
+                <span className="track-title">Title</span>
+                <span className="track-album">Album / Genre</span>
+                <span className="track-duration">⏱</span>
+              </div>
+              {enrichedSongs.map((track, i) => {
+                const isCurrent = currentSong?.id === track.id
+                const hasAudio = Boolean(track.audio_storage_path)
+                return (
+                  <div
+                    key={track.id}
+                    className={`track-row ${isCurrent ? 'track-row-active' : ''}`}
+                    onClick={() => playSong(track, enrichedSongs)}
+                  >
+                    <span className="track-num">
+                      {isCurrent && isPlaying ? (
+                        <span className="track-playing-icon">♫</span>
+                      ) : hasAudio ? (
+                        i + 1
+                      ) : (
+                        '—'
+                      )}
+                    </span>
+                    <div className="track-info">
+                      <Link
+                        to={`/songs/${track.id}`}
+                        className="track-title-link"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {track.title}
+                      </Link>
+                      <span className="track-artist">
+                        {track.artistName || track.genre}
+                        {!hasAudio && <span className="track-no-audio"> • Audio pending</span>}
+                      </span>
+                    </div>
+                    <span className="track-album">
+                      {track.albumName ? `${track.albumName} • ${track.genre}` : track.genre}
+                    </span>
+                    <span className="track-duration">
+                      {formatDuration(track.duration_seconds)}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   )
 }
@@ -91,8 +234,8 @@ function LandingHero() {
           Music for <span className="accent">every</span> moment
         </h1>
         <p className="landing-subtitle">
-          Stream millions of songs, discover new artists, and create playlists
-          that fit your mood — all for free.
+          Discover independent artists, explore curated albums, and stream lossless-ready
+          releases — or launch your own Creator Studio.
         </p>
         <div className="landing-actions">
           <Link to="/register" className="btn btn-primary btn-lg">
@@ -101,21 +244,9 @@ function LandingHero() {
           <Link to="/login" className="btn btn-outline btn-lg">
             Sign In
           </Link>
-        </div>
-
-        <div className="landing-stats">
-          <div className="stat">
-            <span className="stat-num">50M+</span>
-            <span className="stat-label">Songs</span>
-          </div>
-          <div className="stat">
-            <span className="stat-num">2M+</span>
-            <span className="stat-label">Artists</span>
-          </div>
-          <div className="stat">
-            <span className="stat-num">100K+</span>
-            <span className="stat-label">Playlists</span>
-          </div>
+          <Link to="/songs" className="btn btn-ghost btn-lg">
+            Browse Catalog
+          </Link>
         </div>
       </div>
     </div>
@@ -128,4 +259,3 @@ function getGreeting() {
   if (h < 17) return 'afternoon'
   return 'evening'
 }
-

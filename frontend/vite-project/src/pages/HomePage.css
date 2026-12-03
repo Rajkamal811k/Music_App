@@ -2,12 +2,12 @@
 
 .landing {
   position: relative;
-  min-height: calc(100vh - 64px);
+  min-height: 70vh;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 60px 20px;
+  padding: 64px 20px;
 }
 
 .landing-bg {
@@ -59,7 +59,7 @@
 .landing-content {
   position: relative;
   text-align: center;
-  max-width: 700px;
+  max-width: 720px;
 }
 
 .landing-title {
@@ -72,7 +72,7 @@
 }
 
 .landing-subtitle {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   color: var(--text-secondary);
   margin: 0 0 36px;
   line-height: 1.6;
@@ -80,36 +80,9 @@
 
 .landing-actions {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   justify-content: center;
   flex-wrap: wrap;
-}
-
-.landing-stats {
-  display: flex;
-  gap: 48px;
-  justify-content: center;
-  margin-top: 64px;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.stat-num {
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--text-primary);
-}
-
-.stat-label {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 1px;
 }
 
 /* ── Dashboard (logged in) ──────────────────────────────────── */
@@ -117,11 +90,16 @@
 .home-page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px 60px;
+  padding: 0 24px 48px;
 }
 
 .home-hero {
-  padding: 48px 0 32px;
+  padding: 40px 0 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 
 .home-hero h1 {
@@ -133,68 +111,121 @@
 
 .home-hero p {
   color: var(--text-secondary);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+.home-hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.home-loading {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
 }
 
 /* ── Sections ────────────────────────────────────────────────── */
 
 .home-section {
-  margin-top: 40px;
+  margin-top: 36px;
 }
 
 .section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .section-header h2 {
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 }
 
-/* ── Playlist Grid ──────────────────────────────────────────── */
+.section-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.section-link:hover {
+  text-decoration: underline;
+}
+
+/* ── Album / Playlist Grid ──────────────────────────────────── */
 
 .playlist-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
   gap: 16px;
 }
 
 .playlist-card {
-  border-radius: 12px;
-  padding: 24px 20px;
+  border-radius: 14px;
+  padding: 20px;
   color: #fff;
+  text-decoration: none;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 170px;
+}
+
+.playlist-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.1));
+  z-index: 0;
 }
 
 .playlist-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.playlist-card-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
 }
 
 .playlist-card-icon {
+  position: relative;
+  z-index: 1;
   font-size: 2rem;
-  margin-bottom: 16px;
-  opacity: 0.85;
+  margin-bottom: auto;
+  opacity: 0.9;
+}
+
+.playlist-card-meta {
+  position: relative;
+  z-index: 1;
 }
 
 .playlist-card h3 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   font-size: 1.05rem;
   font-weight: 700;
 }
 
 .playlist-card p {
   margin: 0;
-  font-size: 0.8rem;
-  opacity: 0.8;
+  font-size: 0.82rem;
+  opacity: 0.88;
 }
 
 /* ── Track List ─────────────────────────────────────────────── */
@@ -202,14 +233,14 @@
 .track-list {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
 .track-list-header,
 .track-row {
   display: grid;
-  grid-template-columns: 48px 1fr 1fr 64px;
+  grid-template-columns: 48px 1fr 1fr 72px;
   align-items: center;
   padding: 12px 20px;
   gap: 12px;
@@ -217,7 +248,7 @@
 
 .track-list-header {
   border-bottom: 1px solid var(--border);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -237,10 +268,28 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.track-row-active {
+  background: var(--accent-bg) !important;
+}
+
+.track-row-active .track-title-link {
+  color: var(--accent);
+}
+
 .track-num {
   font-size: 0.9rem;
   color: var(--text-muted);
   text-align: center;
+}
+
+.track-playing-icon {
+  color: var(--accent);
+  animation: pulse-icon 1s ease-in-out infinite;
+}
+
+@keyframes pulse-icon {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 .track-info {
@@ -250,18 +299,27 @@
   min-width: 0;
 }
 
-.track-info .track-title {
+.track-title-link {
   font-weight: 600;
   color: var(--text-primary);
   font-size: 0.95rem;
+  text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.track-title-link:hover {
+  text-decoration: underline;
+}
+
 .track-artist {
   font-size: 0.82rem;
   color: var(--text-muted);
+}
+
+.track-no-audio {
+  color: var(--warning);
 }
 
 .track-album {
@@ -276,19 +334,12 @@
   font-size: 0.85rem;
   color: var(--text-muted);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 768px) {
   .landing-title {
-    font-size: 2.2rem;
-  }
-
-  .landing-stats {
-    gap: 28px;
-  }
-
-  .stat-num {
-    font-size: 1.5rem;
+    font-size: 2.3rem;
   }
 
   .track-list-header,
@@ -300,4 +351,3 @@
     display: none;
   }
 }
-

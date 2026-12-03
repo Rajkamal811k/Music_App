@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { extractApiError } from '../utils/format'
 import './Auth.css'
 
 export default function RegisterPage() {
-  const { register } = useAuth()
+  const { register, token } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState({
     username: '',
@@ -15,6 +16,10 @@ export default function RegisterPage() {
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  if (token) {
+    return <Navigate to="/" replace />
+  }
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -36,21 +41,14 @@ export default function RegisterPage() {
     setLoading(true)
     try {
       await register({
-        username: form.username,
-        email: form.email,
+        username: form.username.trim(),
+        email: form.email.trim(),
         password: form.password,
         role: form.role,
       })
       navigate('/login', { state: { registered: true } })
     } catch (err) {
-      const detail = err.response?.data?.detail
-      if (typeof detail === 'string') {
-        setError(detail)
-      } else if (Array.isArray(detail)) {
-        setError(detail.map((d) => d.msg).join('. '))
-      } else {
-        setError('Registration failed. Please try again.')
-      }
+      setError(extractApiError(err, 'Registration failed. Please try again.'))
     } finally {
       setLoading(false)
     }
@@ -62,7 +60,7 @@ export default function RegisterPage() {
         <div className="auth-header">
           <span className="auth-icon">♫</span>
           <h1>Create account</h1>
-          <p>Start streaming music for free</p>
+          <p>Start streaming or publishing music</p>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
@@ -147,4 +145,3 @@ export default function RegisterPage() {
     </div>
   )
 }
-

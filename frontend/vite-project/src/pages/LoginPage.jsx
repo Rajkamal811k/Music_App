@@ -1,14 +1,22 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { extractApiError } from '../utils/format'
 import './Auth.css'
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, token } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [form, setForm] = useState({ username_or_email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  if (token) {
+    return <Navigate to="/" replace />
+  }
+
+  const justRegistered = Boolean(location.state?.registered)
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -22,8 +30,7 @@ export default function LoginPage() {
       await login(form)
       navigate('/')
     } catch (err) {
-      const msg = err.response?.data?.detail
-      setError(typeof msg === 'string' ? msg : 'Invalid credentials. Please try again.')
+      setError(extractApiError(err, 'Invalid credentials. Please try again.'))
     } finally {
       setLoading(false)
     }
@@ -37,6 +44,12 @@ export default function LoginPage() {
           <h1>Welcome back</h1>
           <p>Sign in to continue listening</p>
         </div>
+
+        {justRegistered && (
+          <div className="alert alert-success">
+            Account created successfully! Please sign in.
+          </div>
+        )}
 
         {error && <div className="alert alert-error">{error}</div>}
 
@@ -75,10 +88,9 @@ export default function LoginPage() {
         </form>
 
         <p className="auth-footer">
-          Don't have an account? <Link to="/register">Create one</Link>
+          Don&apos;t have an account? <Link to="/register">Create one</Link>
         </p>
       </div>
     </div>
   )
 }
-

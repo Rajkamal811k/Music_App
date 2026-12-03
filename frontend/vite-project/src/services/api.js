@@ -18,40 +18,81 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Handle 401 responses globally
+// Handle 401 responses globally without breaking login/register error feedback
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status
+    const reqUrl = error.config?.url || ''
+    const isAuthAttempt = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register')
+
+    if (status === 401 && !isAuthAttempt) {
+      const hadToken = Boolean(localStorage.getItem('access_token'))
       localStorage.removeItem('access_token')
-      window.location.href = '/login'
+      window.dispatchEvent(new Event('auth:unauthorized'))
+      if (hadToken && window.location.pathname !== '/login') {
+        window.location.href = '/login'
+      }
     }
     return Promise.reject(error)
   }
 )
 
-// ── Auth endpoints ──────────────────────────────────────────────
+// ── Authentication ───────────────────────────────────────────────
 
 export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
-  getProfile: () => api.get('/auth/me'),
+  getMe: () => api.get('/auth/me'),
 }
 
-// ── Song endpoints ──────────────────────────────────────────────
+// ── Users ────────────────────────────────────────────────────────
+
+export const usersAPI = {
+  getProfile: () => api.get('/users/profile'),
+  updateProfile: (data) => api.patch('/users/profile', data),
+}
+
+// ── Creators ─────────────────────────────────────────────────────
+
+export const creatorsAPI = {
+  getProfile: () => api.get('/creators/profile'),
+  createProfile: (data) => api.post('/creators/profile', data),
+  updateProfile: (data) => api.patch('/creators/profile', data),
+}
+
+// ── Albums ───────────────────────────────────────────────────────
+
+export const albumsAPI = {
+  getAll: ({ skip = 0, limit = 10 } = {}) =>
+    api.get('/albums', { params: { skip, limit } }),
+  getMyAlbums: () => api.get('/albums/my-albums'),
+  getById: (albumId) => api.get(`/albums/${albumId}`),
+  create: (data) => api.post('/albums', data),
+  update: (albumId, data) => api.patch(`/albums/${albumId}`, data),
+  delete: (albumId) => api.delete(`/albums/${albumId}`),
+}
+
+// ── Songs ────────────────────────────────────────────────────────
 
 export const songsAPI = {
-  getAll: (search = '') => {
-    const params = search ? { search } : {}
-    return api.get('/songs', { params })
-  },
-  getById: (id) => api.get(`/songs/${id}`),
-  upload: (formData) =>
-    api.post('/songs/upload', formData, {
+  getAll: ({ skip = 0, limit = 10 } = {}) =>
+    api.get('/songs', { params: { skip, limit } }),
+  getMySongs: ({ skip = 0, limit = 10 } = {}) =>
+    api.get('/songs/my-songs', { params: { skip, limit } }),
+  getById: (songId) => api.get(`/songs/${songId}`),
+  create: (data) => api.post('/songs', data),
+  update: (songId, data) => api.patch(`/songs/${songId}`, data),
+  delete: (songId) => api.delete(`/songs/${songId}`),
+  uploadAudio: (songId, file, onUploadProgress) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return api.post(`/songs/${songId}/audio`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
-    }),
-  delete: (id) => api.delete(`/songs/${id}`),
-  getStreamUrl: (id) => `/api/v1/songs/${id}/stream`,
+      onUploadProgress,
+    })
+  },
+  getPlaybackUrl: (songId) => api.get(`/songs/${songId}/playback-url`),
 }
 
 export default api

@@ -17,6 +17,9 @@ from app.schemas.song import (
 )
 
 from app.services import song_service
+from fastapi import File, UploadFile
+
+from app.schemas.song import SongPlaybackResponse
 
 
 router = APIRouter(
@@ -118,4 +121,35 @@ def delete_song(
         db,
         song_id,
         current_user,
+    )
+@router.post(
+    "/{song_id}/audio",
+    response_model=SongResponse,
+)
+def upload_song_audio(
+    song_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(creator_access),
+):
+    return song_service.upload_song_audio(
+        db,
+        song_id,
+        file,
+        current_user,
+    )
+
+
+@router.get(
+    "/{song_id}/playback-url",
+    response_model=SongPlaybackResponse,
+)
+def get_song_playback_url(
+    song_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return song_service.get_song_playback_url(
+        db,
+        song_id,
     )

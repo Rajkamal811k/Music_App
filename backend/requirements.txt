@@ -19,3 +19,6 @@ aiofiles
 
 pytest
 httpx
+supabase
+python-multipart
+supabase

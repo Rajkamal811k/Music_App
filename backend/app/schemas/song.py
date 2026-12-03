@@ -35,3 +35,10 @@ class SongResponse(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+from pydantic import BaseModel
+
+
+class SongPlaybackResponse(BaseModel):
+    song_id: int
+    playback_url: str
+    expires_in_seconds: int
